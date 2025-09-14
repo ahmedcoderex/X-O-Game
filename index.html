@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      @media (max-width: 644px) {
+        html {
+          font-size: 9px;
+        }
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        background-color: #5e69d3;
+      }
+
+      .container {
+        background-color: #1616161a;
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 50px;
+        color: #fff;
+        width: 800px;
+      }
+
+      @media (max-width: 644px) {
+        .container {
+          padding: 4px;
+          width: 100%;
+        }
+      }
+
+      .header {
+        padding: 20px;
+        height: 15%;
+        background-color: rgba(0, 0, 0, 0.28);
+        backdrop-filter: blur(20px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 4rem;
+        font-weight: 900;
+        border-radius: 20px;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 40px;
+        margin-top: 30px;
+      }
+
+      @media (max-width: 644px) {
+        .cards {
+          gap: 5px;
+        }
+      }
+
+      .card {
+        background-color: rgba(0, 0, 0, 0.28);
+        backdrop-filter: blur(20px);
+        height: 200px;
+        border-radius: 20px;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 3rem;
+        font-weight: 900;
+        transition: .3s ease;
+      }
+
+      @media (max-width: 644px) {
+        .card {
+          height: 120px;
+        }
+      }
+
+      .card:hover {
+        background-color: rgba(0, 0, 0, 0.403);
+      }
+
+      .add-btn-reset{
+        position: relative;
+        background-color: rgba(0, 0, 0, 0.28);
+        backdrop-filter: blur(20px);
+        padding: 20px;
+        font-size: 2rem;
+        font-weight: 600;
+        text-align: center;
+        width: fit-content;
+        margin: 20px auto;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: .3s ease;
+        overflow: hidden;
+      }
+
+      .add-btn-reset::before{
+        content: '';
+        position: absolute;
+        background-color: #ffb70058;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 0 40px 20px #ffb700;
+        width: 10%;
+        height: 100%;
+        left: -80px;
+        top: 0;
+        transform:skew(20deg);
+        transition: .6s ease;
+      }
+
+      .add-btn-reset:hover::before{
+        left: 140%;
+      }
+
+      .add-btn-reset:hover{
+        background-color: rgba(28, 28, 28, 0.28);
+        backdrop-filter: blur(20px);
+        scale: 1.04;
+      }
+
+
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">X - O GAME</div>
+      <div class="cards">
+        <div class="card" data-num="0"></div>
+        <div class="card" data-num="1"></div>
+        <div class="card" data-num="2"></div>
+        <div class="card" data-num="3"></div>
+        <div class="card" data-num="4"></div>
+        <div class="card" data-num="5"></div>
+        <div class="card" data-num="6"></div>
+        <div class="card" data-num="7"></div>
+        <div class="card" data-num="8"></div>
+      </div>
+      <div class="add-btn-reset" onclick="resetGame()">RESET</div>
+    </div>
+    
+  </body>
+
+  <script>
+    const headCard = document.querySelector(".header");
+    const card = document.querySelectorAll(".card");
+
+    let Game = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+    let nowPlayer = "X";
+
+    let isAnyoneWin = false;
+    let tadol = false;
+
+    
+
+    card.forEach((item) => {
+      item.addEventListener("click", () => {
+        // علشان لو الكارد فيه قيمه من القيم مينفعش اغيرها او
+        if (item.innerHTML !== "") return;
+
+        // حد فاز الجيم يقفل او لو حصل تعادل
+        if (isAnyoneWin || tadol) {
+          return ;
+        }
+
+        // ثم يغير القيم بعد كده X هيبدا ب
+        item.innerHTML = nowPlayer;
+        // هيجيب قيمه الكارد اللي ضغط عليه
+        let index = item.getAttribute("data-num");
+        // هجيب المصفوفه واحط مكان الكارد دا بالقيمه اللي دخلت ليه
+        Game[index] = nowPlayer;
+
+        // يعد ماحطيت القيمه في المسفوفه تحقق بقي حد فاز ولا لا
+        let result = isFinish(nowPlayer);
+
+        // لو حد فاز خلاص مش هينفع تخلي الجيم يكمل لازم حاجه توقفو
+        if (result === "WIN") {
+          isAnyoneWin = true;
+          return;
+        } else if (result === "TADOL") {
+          tadol = true;
+          return;
+        }
+
+        // just for test
+        console.log(Game);
+        // خلاص بقي عايز اغير القيمه علشان لما ياجي دور التاني
+        nowPlayer = nowPlayer === "X" ? "O" : "X";
+        // الهيدر فوق هيفولي لسه اي القيمه اللي عليها الدور
+        headCard.innerHTML = nowPlayer;
+      });
+    });
+
+    function isFinish(currentPlayer) {
+      if (isEveryOneWin() === "WIN") {
+        headCard.innerHTML = `${currentPlayer} Is Win!!!`;
+        return "WIN";
+      } else if (isEveryOneWin() === "TADOL") {
+        headCard.innerHTML = `Don't AnyOne WIN!`;
+        return "TADOL";
+      }
+    }
+
+    function isEveryOneWin() {
+      if (
+        // Rows
+        (Game[0] === Game[1] && Game[0] === Game[2]) ||
+        (Game[3] === Game[4] && Game[3] === Game[5]) ||
+        (Game[6] === Game[7] && Game[6] === Game[8]) ||
+        // Culomns
+        (Game[0] === Game[3] && Game[0] === Game[6]) ||
+        (Game[1] === Game[4] && Game[1] === Game[7]) ||
+        (Game[2] === Game[5] && Game[2] === Game[8]) ||
+        // X
+        (Game[0] === Game[4] && Game[0] === Game[8]) ||
+        (Game[2] === Game[4] && Game[2] === Game[6])
+      ) {
+        return "WIN";
+      } else if (
+        Game[0] !== 0 &&
+        Game[1] !== 1 &&
+        Game[2] !== 2 &&
+        Game[3] !== 3 &&
+        Game[4] !== 4 &&
+        Game[5] !== 5 &&
+        Game[6] !== 6 &&
+        Game[7] !== 7 &&
+        Game[8] !== 8
+      ) {
+        return "TADOL";
+      }
+    }
+
+
+    // دالة الريستارت
+    function resetGame() {
+      Game = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      nowPlayer = "X";
+      isAnyoneWin = false;
+      tadol = false;
+      card.forEach((c) => (c.innerHTML = ""));
+      headCard.innerHTML = "X - O GAME";
+    }
+
+    
+  </script>
+</html>
